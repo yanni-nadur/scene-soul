@@ -1,0 +1,202 @@
+ollama:
+  base_url: "http://127.0.0.1:11434"
+  # Q4_K_M = faster; Q5_K_M = fallback if Q4 fails to load
+  model: richardyoung/qwen3-14b-abliterated:Q4_K_M
+  fallback_model: richardyoung/qwen3-14b-abliterated:Q5_K_M
+  # Empty = reuse chat model for sync (avoids slow VRAM swap every message)
+  sync_model: ""
+  sync_fallback_to_chat: true
+  # Free GPU for Stable Diffusion before each image (stops Ollama + SD fighting for VRAM).
+  unload_before_image: true
+  # Keep SD loaded between images; unloading before every chat made the 2nd image very slow.
+  unload_sd_before_chat: false
+  # After an image we unload Ollama for SD; unload SD before the next chat so 14B can load.
+  unload_sd_before_chat_when_ollama_cold: true
+  chat_timeout_seconds: 180
+  # Cap history sent to Ollama (full session still stored on disk). Overridden by chat.max_chat_history_messages when set.
+  max_chat_history_messages: 24
+  # After start (A1111 holds VRAM), unload SD and preload chat model in background.
+  warm_on_startup: true
+  think: false
+
+chat:
+  response_mode: roleplay_block
+  roleplay_block:
+    num_predict: 480
+  quality_mode: fast
+  temperature: 0.92
+  top_p: 0.92
+  repeat_penalty: 1.18
+  num_predict: 256
+  heavy_temperature: 0.95
+  heavy_top_p: 0.94
+  heavy_repeat_penalty: 1.16
+  heavy_num_predict: 360
+  generic_floor_words: 12
+  generic_line_ratio: 0.55
+  generic_retry_max: 0
+  max_llm_retries_fast: 1
+  max_llm_retries_heavy: 2
+  deterministic_repair_enabled: true
+  max_chat_history_messages: 24
+  style_filter_history: true
+  style_filter_keep_recent_assistant: 6
+  # Example dialogues injected as few-shot turns before real chat history (0 = disabled).
+  example_few_shot_max: 6
+  max_bubbles_fail: 4
+  burst:
+    min_messages: 1
+    max_messages: 5
+    stagger_ms_min: 400
+    stagger_ms_max: 1400
+    post_image_delay_ms_min: 800
+    post_image_delay_ms_max: 2500
+
+stable_diffusion:
+  base_url: "http://127.0.0.1:7860"
+  default_preset: portrait_fast
+  # Global style block prepended to every SD prompt.
+  quality_prefix: "masterpiece, best quality, anime style, highres, dramatic lighting, volumetric lighting, 4k"
+  negative_prompt: "low quality, blurry, bad anatomy, bad hands, extra fingers, deformed"
+  adetailer:
+    default_face: true
+    face_model: face_yolov8s.pt
+    face_prompt: "detailed eyes"
+    face_negative_prompt: "easynegative"
+    confidence: 0.3
+    dilate_erode: 4
+    denoising_strength: 0.4
+  presets:
+    small_landscape:
+      label: "Small 640×480"
+      width: 640
+      height: 480
+      steps: 22
+      cfg_scale: 4
+      sampler_name: "Euler a"
+      scheduler: "Automatic"
+      enable_hr: false
+    small_portrait:
+      label: "Small 480×640"
+      width: 480
+      height: 640
+      steps: 22
+      cfg_scale: 4
+      sampler_name: "Euler a"
+      scheduler: "Automatic"
+      enable_hr: false
+    medium_landscape:
+      label: "Medium 800×600"
+      width: 800
+      height: 600
+      steps: 22
+      cfg_scale: 4
+      sampler_name: "Euler a"
+      scheduler: "Automatic"
+      enable_hr: false
+    medium_portrait:
+      label: "Medium 600×800"
+      width: 600
+      height: 800
+      steps: 22
+      cfg_scale: 4
+      sampler_name: "Euler a"
+      scheduler: "Automatic"
+      enable_hr: false
+    big_landscape:
+      label: "Big 1024×768"
+      width: 1024
+      height: 768
+      steps: 22
+      cfg_scale: 4
+      sampler_name: "Euler a"
+      scheduler: "Automatic"
+      enable_hr: false
+    big_portrait:
+      label: "Big 768×1024"
+      width: 768
+      height: 1024
+      steps: 22
+      cfg_scale: 4
+      sampler_name: "Euler a"
+      scheduler: "Automatic"
+      enable_hr: false
+    portrait:
+      label: "Portrait 800×1200 + Hires"
+      width: 800
+      height: 1200
+      steps: 28
+      cfg_scale: 4
+      sampler_name: "Euler a"
+      scheduler: "Automatic"
+      enable_hr: true
+      hr_upscaler: "R-ESRGAN 4x+ Anime6B"
+      hr_second_pass_steps: 15
+      denoising_strength: 0.5
+      hr_scale: 1.1
+    landscape:
+      label: "Landscape 1200×800 + Hires"
+      width: 1200
+      height: 800
+      steps: 28
+      cfg_scale: 4
+      sampler_name: "Euler a"
+      scheduler: "Automatic"
+      enable_hr: true
+      hr_upscaler: "R-ESRGAN 4x+ Anime6B"
+      hr_second_pass_steps: 15
+      denoising_strength: 0.5
+      hr_scale: 1.1
+    portrait_fast:
+      label: "Portrait fast 800×1200"
+      width: 800
+      height: 1200
+      steps: 22
+      cfg_scale: 4
+      sampler_name: "Euler a"
+      scheduler: "Automatic"
+      enable_hr: false
+    landscape_fast:
+      label: "Landscape fast 1200×800"
+      width: 1200
+      height: 800
+      steps: 22
+      cfg_scale: 4
+      sampler_name: "Euler a"
+      scheduler: "Automatic"
+      enable_hr: false
+
+auto_image:
+  enabled: true
+  message_threshold: 3
+  # Faster preset (no Hires fix) for background auto-images.
+  default_preset: portrait_fast
+scene_state_diff:
+  enabled: true
+  background: true
+  block_chat_response: false
+  deterministic_first: true
+  min_confidence: 0.65
+  timeout_seconds: 10
+
+context_sync:
+  enabled: true
+  timeout_seconds: 60
+  max_messages_for_scan: 16
+  focused_turns: 6
+  extract_retries: 1
+  # Experiments (defaults keep every-turn sync for image accuracy)
+  run_every_n_turns: 1
+  skip_while_image_busy: true
+
+server:
+  host: "127.0.0.1"
+  port: 9999
+
+characters_dir: "backend/characters"
+data_dir: "data"
+
+debug:
+  chat_trace_enabled: true
+  chat_trace_verbose_text: true
+  latency_trace_enabled: false

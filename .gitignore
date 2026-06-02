@@ -1,0 +1,84 @@
+# Character Chat Suite — first-commit defaults
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+*.egg
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.hypothesis/
+.tox/
+.nox/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# --- App runtime data (recreated on first run) ---
+app/data/sessions/
+app/data/images/
+app/data/general_tags.json
+app/data/**/*.tmp
+
+# --- Local debug / scratch ---
+app/_debug*
+**/*.tmp
+**/*.bak
+
+# --- Quality probes & session backups ---
+reports/
+
+# --- Secrets & local config ---
+.env
+.env.*
+!.env.example
+*.pem
+credentials.json
+secrets.*
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# --- Editors (keep Cursor project rules) ---
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**
+
+# --- Stable Diffusion WebUI ---
+# Local A1111 install (nested clone). Use scripts/setup-suite.ps1 on new machines.
+# Suite launchers are tracked under scripts/a1111/ and copied into sd-webui/ by setup.
+/sd-webui/
+
+# Large ML artifacts (anywhere in the repo)
+*.ckpt
+*.safetensors
+*.pt
+*.pth
+*.onnx
+*.bin
+*.gguf
+
+# --- Logs ---
+*.log
+logs/

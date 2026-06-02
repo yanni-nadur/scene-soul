@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Character Chat</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-left">
+        <h1>Character Chat</h1>
+        <div class="status" id="status">Checking services…</div>
+      </div>
+    </header>
+    <div class="sync-float-controls">
+      <div class="sync-indicator-row">
+        <div id="syncWheel" class="sync-wheel" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Chat sync progress"></div>
+        <span id="syncStateText" class="sync-state-text">Sync idle</span>
+      </div>
+      <button type="button" id="syncInfoBtn" class="btn secondary sync-floating-btn">Sync Info from Chat</button>
+    </div>
+
+    <aside class="sidebar">
+      <div class="sidebar-top-actions">
+        <button type="button" id="newChatBtn" class="btn secondary btn-block">New chat</button>
+        <button type="button" id="newCharBtn" class="btn secondary btn-block">New character</button>
+      </div>
+
+      <div class="section-card">
+        <h3>1 - Current Character</h3>
+        <label for="characterSelect">Character</label>
+        <select id="characterSelect"></select>
+        <p id="charSummary" class="section-preview"></p>
+        <button type="button" id="editCharPanelBtn" class="btn secondary btn-block">Customize character</button>
+      </div>
+
+      <div class="section-card">
+        <h3>2 - Current Scenario</h3>
+        <p id="scenarioPreview" class="section-preview"></p>
+        <button type="button" id="editScenarioBtn" class="btn secondary btn-block">Customize scenario</button>
+      </div>
+
+      <div class="section-card sidebar-tags-panel">
+        <div class="tag-group" data-tag-group="appearance">
+          <div class="tag-group-header">
+            <h4>Character appearance</h4>
+            <input type="text" class="tag-add-input" placeholder="Add tag" aria-label="Add appearance tag" />
+          </div>
+          <div class="tag-list" id="appearanceTagList"></div>
+        </div>
+        <div class="tag-group" data-tag-group="expression">
+          <div class="tag-group-header">
+            <h4>Character expression</h4>
+            <input type="text" class="tag-add-input" placeholder="Add tag" aria-label="Add expression tag" />
+          </div>
+          <div class="tag-list" id="expressionTagList"></div>
+          <div class="expression-adetailer">
+            <label class="image-option-toggle" for="adetailerExpressionToggle">
+              <input type="checkbox" id="adetailerExpressionToggle" checked />
+              <span class="image-option-label">ADetailer expression</span>
+            </label>
+          </div>
+        </div>
+        <div class="tag-group" data-tag-group="costume">
+          <div class="tag-group-header">
+            <h4>Character costume</h4>
+            <input type="text" class="tag-add-input" placeholder="Add tag" aria-label="Add costume tag" />
+          </div>
+          <div class="tag-list" id="costumeTagList"></div>
+        </div>
+        <div class="tag-group" data-tag-group="position">
+          <div class="tag-group-header">
+            <h4>Character position</h4>
+            <input type="text" class="tag-add-input" placeholder="Add tag" aria-label="Add position tag" />
+          </div>
+          <div class="tag-list" id="positionTagList"></div>
+        </div>
+        <div class="tag-group" data-tag-group="viewer">
+          <div class="tag-group-header">
+            <h4>Viewer position</h4>
+            <input type="text" class="tag-add-input" placeholder="Add tag" aria-label="Add viewer position tag" />
+          </div>
+          <div class="tag-list" id="viewerTagList"></div>
+        </div>
+        <div class="tag-group" data-tag-group="scene">
+          <div class="tag-group-header">
+            <h4>Scene &amp; camera</h4>
+            <input type="text" class="tag-add-input" placeholder="Add tag" aria-label="Add scene or camera tag" />
+          </div>
+          <div class="tag-list" id="sceneTagList"></div>
+        </div>
+        <div class="tag-group" data-tag-group="negative">
+          <div class="tag-group-header">
+            <h4>Negative image tags</h4>
+            <input type="text" class="tag-add-input" placeholder="Add tag" aria-label="Add negative image tag" />
+          </div>
+          <div class="tag-list" id="negativeTagList"></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="chat-area">
+      <div class="messages" id="messages"></div>
+      <form class="input-row" id="chatForm">
+        <div id="autoImageSpinner" class="auto-image-spinner hidden" title="Generating image in background" aria-hidden="true"></div>
+        <textarea id="userInput" rows="1" placeholder="Message… (/image to generate)" autocomplete="off"></textarea>
+        <select id="presetSelect" class="preset-select" title="Image size preset"></select>
+        <button type="submit" class="btn primary">Send</button>
+        <button type="button" id="imageBtn" class="btn accent">Generate image</button>
+      </form>
+    </main>
+  </div>
+
+  <dialog id="charDialog">
+    <form id="charForm" method="dialog">
+      <h2 id="charDialogTitle">New character</h2>
+      <input type="hidden" id="charEditMode" value="create" />
+      <input type="hidden" id="charId" value="" />
+      <label>Name <input type="text" id="charName" required /></label>
+      <label>Character Initial Costume <span class="field-hint">(tag-based, comma-separated — seeds sidebar costume tags)</span>
+        <textarea id="charInitialCostume" rows="2" placeholder="white dress shirt, black necktie, black trousers"></textarea>
+      </label>
+      <label>Personality <textarea id="charPersonality" rows="4" required></textarea></label>
+      <label>First message <textarea id="charFirstMessage" rows="2" required></textarea></label>
+      <div class="example-dialogues-editor">
+        <div class="example-dialogues-header">
+          <h3>Example Dialogues</h3>
+        </div>
+        <p class="example-dialogues-help">
+          Main writing reference for the AI. Add short examples of desired tone and style.
+        </p>
+        <div id="charExampleList" class="example-dialogues-list"></div>
+        <div class="example-dialogues-actions">
+          <button type="button" id="charExampleAddSoloBtn" class="btn secondary">+ Add solo dialogue</button>
+          <button type="button" id="charExampleAddDuoBtn" class="btn secondary">+ Add character x user dialogue</button>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn secondary" id="charCancelBtn">Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="scenarioDialog">
+    <form id="scenarioForm" method="dialog">
+      <h2>Current Scenario</h2>
+      <label>Initial Scenario <textarea id="scenarioInitial" rows="2"></textarea></label>
+      <label>Scenario Summary <textarea id="scenarioSummary" rows="4"></textarea></label>
+      <div class="dialog-actions">
+        <button type="button" class="btn secondary" id="scenarioCancelBtn">Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="imageLightbox" class="image-lightbox hidden" role="dialog" aria-modal="true" aria-label="Generated image">
+    <button type="button" id="lightboxBackdrop" class="image-lightbox-backdrop" aria-label="Close image"></button>
+    <div class="image-lightbox-panel">
+      <img id="lightboxImage" alt="Generated scene" />
+      <div class="image-lightbox-toolbar">
+        <button type="button" id="lightboxTagsBtn" class="btn secondary lightbox-tags-btn">
+          <svg class="lightbox-eye-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+          </svg>
+          <span id="lightboxTagsBtnLabel">Show image tags</span>
+        </button>
+        <button type="button" id="lightboxCloseBtn" class="btn secondary">Close</button>
+      </div>
+      <div id="lightboxTagsPanel" class="image-lightbox-tags hidden"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+---
+description: Character Chat Suite - read project context before editing
+globs:
+  - "**/*"
+alwaysApply: true
+---
+
+Before changing code, read README.md and AGENTS.md at the suite root. UTF-8 only. Ports 9999, 7860, 11434.
